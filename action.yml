@@ -1,5 +1,5 @@
 name: Profile Metrics Card
-description: Draw your GitHub activity as light and dark SVG cards, for your profile README or a repository. Inspired by lowlighter/metrics.
+description: Draw your GitHub activity as light and dark SVG cards, for your profile README or a repository.
 author: megasanjay
 branding:
   icon: activity
