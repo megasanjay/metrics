@@ -13,6 +13,14 @@ The card shows your contribution calendar and streaks, working hours, languages,
 
 ## Setup
 
+**Using an AI coding agent?** Paste this into it, and it will do most of the setup for you:
+
+```text
+Set up a GitHub activity card for me by following https://raw.githubusercontent.com/megasanjay/metrics/main/agent-setup.md
+```
+
+To do it yourself, follow the steps below. They are for a profile card. For a single repository, see [Repository card](#repository-card).
+
 You need a [profile repository](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme): a public repository with the same name as your username.
 
 ### 1. Create a token
