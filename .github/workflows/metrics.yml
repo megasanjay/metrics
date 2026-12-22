@@ -1,12 +1,8 @@
 # Draws the example cards in the README, using the action from this repository.
+# Runs only when started by hand from the Actions tab.
 name: Profile card
 on:
-  # Once a day, just after midnight Pacific (cron runs in UTC), so each render covers the full previous day.
-  schedule: [{ cron: "17 8 * * *" }]
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [src/**, action.yml, package.json, pnpm-lock.yaml, .github/workflows/metrics.yml]
 
 permissions:
   contents: write

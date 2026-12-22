@@ -246,6 +246,20 @@ Fetched data is cached in `.cache/` for 6 hours, so you can try colors and layou
 
 `TIMEZONE`, `TOP_REPOS_PERIOD` and `WAKATIME_USER` are read from the environment. `pnpm typecheck` checks the types.
 
+### Releasing
+
+1. Push the changes to `main`.
+2. [Create a release](https://github.com/megasanjay/metrics/releases/new) with a new tag on `main`, such as `v1.1.0`, and keep **Publish this Action to the GitHub Marketplace** ticked. The `description` in `action.yml` must be under 125 characters.
+3. Move the `v1` tag to the new release. Workflows that use `megasanjay/metrics@v1` don't get the update until you do:
+
+   ```sh
+   git fetch origin tag v1.1.0
+   git tag -f v1 v1.1.0
+   git push -f origin v1
+   ```
+
+For a change that breaks existing workflows, release `v2.0.0` instead. Create a `v2` tag, leave `v1` where it is, and update the `@v1` examples in this README and in `agent-setup.md`.
+
 ## Credits
 
 [lowlighter/metrics](https://github.com/lowlighter/metrics) inspired this project, and the main achievements use the titles and thresholds from its achievements plugin. Each card links to this project in its footer, and credits both in a comment inside the SVG file. Please leave those in.
