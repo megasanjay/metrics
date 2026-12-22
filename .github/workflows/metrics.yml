@@ -1,0 +1,37 @@
+# Draws the example cards in the README, using the action from this repository.
+name: Profile card
+on:
+  # Once a day, just after midnight Pacific (cron runs in UTC), so each render covers the full previous day.
+  schedule: [{ cron: "17 8 * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/**, action.yml, package.json, pnpm-lock.yaml, .github/workflows/metrics.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Installs node and pnpm at the versions pinned in mise.toml.
+      - uses: jdx/mise-action@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - uses: ./
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          color: ${{ vars.CARD_COLOR || 'orange' }}
+          timezone: America/Los_Angeles
+          top_repos_period: ${{ vars.TOP_REPOS_PERIOD || 'week' }}
+          wakatime_user: ${{ vars.WAKATIME_USER || github.repository_owner }}
+      - uses: ./
+        with:
+          token: ${{ github.token }}
+          repo: megasanjay/vue3-marquee
+          filename: repo
+          color: ${{ vars.CARD_COLOR || 'orange' }}
+          timezone: America/Los_Angeles
+          commit_message: Update example repository card [skip ci]

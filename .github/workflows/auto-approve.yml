@@ -1,0 +1,16 @@
+name: Auto approve
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  auto-approve:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+    - uses: hmarr/auto-approve-action@v2
+      if: github.actor == 'imgbot'
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}

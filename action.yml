@@ -1,0 +1,88 @@
+name: Profile Metrics Card
+description: Draw your GitHub activity as light and dark SVG cards, for your profile README or a repository. Inspired by lowlighter/metrics.
+author: megasanjay
+branding:
+  icon: activity
+  color: orange
+
+inputs:
+  token:
+    description: Personal access token (classic) with the read:user and repo scopes. For a repository card, github.token is enough.
+    required: true
+  user:
+    description: GitHub username to draw the card for. Defaults to the owner of the repository.
+    default: ${{ github.repository_owner }}
+  repo:
+    description: Draw a card for this repository, written owner/name, instead of for a user.
+    default: ""
+  color:
+    description: orange, amber, green, teal, blue, purple, pink, red, gray, or a quoted hex value such as "#8250df".
+    default: orange
+  sections:
+    description: Parts of the card to draw, in order, separated by commas. Defaults to the full card.
+    default: all
+  filename:
+    description: Start of the file names, giving <filename>-light.svg and <filename>-dark.svg.
+    default: profile
+  timezone:
+    description: Time zone for the work hours chart and the "Updated" date, such as Europe/Berlin.
+    default: UTC
+  top_repos_period:
+    description: Period that "Most commits" covers, week or year.
+    default: week
+  wakatime_user:
+    description: WakaTime username whose public stats to show. Leave empty to skip WakaTime.
+    default: ""
+  output_dir:
+    description: Folder in your repository for the SVG files.
+    default: "."
+  commit:
+    description: Set to "false" to only write the files, without committing and pushing them.
+    default: "true"
+  commit_message:
+    description: Message for the commit.
+    default: Update profile card [skip ci]
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: "26"
+        package-manager-cache: false
+    - name: Install
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npx --yes pnpm@12 install --frozen-lockfile --prod
+    - name: Draw the card
+      shell: bash
+      # Inputs go through the environment, never into the script text, so they can't inject commands.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        METRICS_TOKEN: ${{ inputs.token }}
+        CARD_USER: ${{ inputs.user }}
+        CARD_REPO: ${{ inputs.repo }}
+        COLOR: ${{ inputs.color }}
+        SECTIONS: ${{ inputs.sections }}
+        FILENAME: ${{ inputs.filename }}
+        TIMEZONE: ${{ inputs.timezone }}
+        TOP_REPOS_PERIOD: ${{ inputs.top_repos_period }}
+        WAKATIME_USER: ${{ inputs.wakatime_user }}
+        OUTPUT_DIR: ${{ inputs.output_dir }}
+      run: node "$ACTION_PATH/src/index.ts" --out="$OUTPUT_DIR" -- "$CARD_USER"
+    - name: Commit if changed
+      if: inputs.commit == 'true'
+      shell: bash
+      env:
+        OUTPUT_DIR: ${{ inputs.output_dir }}
+        FILENAME: ${{ inputs.filename }}
+        COMMIT_MESSAGE: ${{ inputs.commit_message }}
+      run: |
+        git add -- "$OUTPUT_DIR/$FILENAME-light.svg" "$OUTPUT_DIR/$FILENAME-dark.svg"
+        if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+        # The public address of GitHub's own Actions bot, the same for everyone. It gives commits the bot's name and avatar.
+        # repo.ts looks for this name to leave these commits out of repository cards.
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "$COMMIT_MESSAGE"
+        git push
